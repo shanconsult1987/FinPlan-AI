@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Budgets · FinPlan AI{% endblock %}
+{% block eyebrow %}MAKE ROOM FOR WHAT MATTERS{% endblock %}
+{% block page_title %}Monthly budgets{% endblock %}
+
+{% block content %}
+  <section class="content-grid">
+    <section class="panel form-panel">
+      <div class="section-heading"><div><p class="eyebrow">PLAN AHEAD</p><h2>Set a category budget</h2></div></div>
+      <p class="form-intro">Saving a category again updates its monthly limit.</p>
+      <form method="post" class="stacked-form">
+        <label for="category">Category</label>
+        <input id="category" name="category" maxlength="40" required value="{{ request.form.get('category', '') }}" placeholder="e.g. Food">
+        <label for="limit">Monthly limit (INR)</label>
+        <div class="input-with-prefix"><span>₹</span><input id="limit" name="limit" type="number" min="0.01" step="0.01" required value="{{ request.form.get('limit', '') }}" placeholder="0.00"></div>
+        <button class="button button-primary full-button" type="submit">Save budget</button>
+      </form>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="section-heading"><div><p class="eyebrow">THIS MONTH</p><h2>Category progress</h2></div></div>
+      {% if budgets %}
+        <div class="budget-list roomy-list">
+          {% for budget in budgets %}
+            {% set ratio = (budget.spent_cents / budget.limit_cents * 100)|round|int %}
+            <div class="budget-item">
+              <div class="item-line"><strong>{{ budget.category }}</strong><span>{{ budget.spent_cents|inr }} <span class="muted">/ {{ budget.limit_cents|inr }}</span></span></div>
+              <div class="progress-track" role="progressbar" aria-label="{{ budget.category }} budget used" aria-valuenow="{{ [ratio, 100]|min }}" aria-valuemin="0" aria-valuemax="100">
+                <span class="progress-fill {% if ratio >= 100 %}progress-over{% elif ratio >= 80 %}progress-warning{% endif %}" style="width: {{ [ratio, 100]|min }}%"></span>
+              </div>
+              <div class="budget-bottom">
+                <p class="progress-caption">{% if ratio >= 100 %}Limit reached or exceeded{% else %}{{ [100 - ratio, 0]|max }}% remaining{% endif %}</p>
+                <form method="post" action="{{ url_for('delete_budget', budget_id=budget.id) }}" data-confirm="Delete the {{ budget.category }} budget?">
+                  <button class="text-button danger-text" type="submit">Remove</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><p>No budgets set yet.</p></div>
+      {% endif %}
+    </section>
+  </section>
+{% endblock %}

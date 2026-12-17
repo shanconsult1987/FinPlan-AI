@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f3">
+  <title>{% block title %}FinPlan AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark">F</span>
+        <span>FinPlan <span class="brand-light">AI</span></span>
+      </a>
+      <p class="sidebar-label">YOUR MONEY</p>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+          <span aria-hidden="true">⌂</span> Overview
+        </a>
+        <a href="{{ url_for('transactions') }}" class="{% if request.endpoint in ['transactions', 'delete_transaction'] %}active{% endif %}">
+          <span aria-hidden="true">↕</span> Transactions
+        </a>
+        <a href="{{ url_for('budgets') }}" class="{% if request.endpoint in ['budgets', 'delete_budget'] %}active{% endif %}">
+          <span aria-hidden="true">◫</span> Budgets
+        </a>
+        <a href="{{ url_for('goals') }}" class="{% if request.endpoint in ['goals', 'contribute_to_goal', 'delete_goal'] %}active{% endif %}">
+          <span aria-hidden="true">◎</span> Savings goals
+        </a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-icon" aria-hidden="true">✦</span>
+        <p><strong>A little progress adds up.</strong><br>Build healthy money habits, one choice at a time.</p>
+      </div>
+      <p class="sidebar-footer">Private by design · Stored locally</p>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">{% block eyebrow %}PERSONAL FINANCE{% endblock %}</p>
+          <h1>{% block page_title %}Your overview{% endblock %}</h1>
+        </div>
+        <a class="avatar" href="{{ url_for('dashboard') }}" aria-label="FinPlan home">FP</a>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <p class="flash flash-{{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+
+      <footer class="disclaimer">
+        <strong>Educational use only.</strong> FinPlan AI is a personal tracking tool, not financial, investment, tax, or legal advice. Verify your information and consult a qualified professional for advice.
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

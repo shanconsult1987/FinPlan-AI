@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions · FinPlan AI{% endblock %}
+{% block eyebrow %}TRACK YOUR CASH FLOW{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+
+{% block content %}
+  <section class="content-grid">
+    <section class="panel form-panel">
+      <div class="section-heading"><div><p class="eyebrow">ADD TO YOUR LEDGER</p><h2>New transaction</h2></div></div>
+      <form method="post" class="stacked-form">
+        <label for="kind">Type</label>
+        <select id="kind" name="kind" required>
+          <option value="expense">Expense</option>
+          <option value="income" {% if request.form.get('kind') == 'income' %}selected{% endif %}>Income</option>
+        </select>
+
+        <label for="description">Description</label>
+        <input id="description" name="description" maxlength="100" required value="{{ request.form.get('description', '') }}" placeholder="e.g. Monthly rent">
+
+        <label for="category">Category</label>
+        <input id="category" name="category" maxlength="40" required value="{{ request.form.get('category', '') }}" placeholder="e.g. Housing">
+
+        <label for="amount">Amount (INR)</label>
+        <div class="input-with-prefix"><span>₹</span><input id="amount" name="amount" type="number" min="0.01" step="0.01" required value="{{ request.form.get('amount', '') }}" placeholder="0.00"></div>
+
+        <label for="transaction_date">Date</label>
+        <input id="transaction_date" name="transaction_date" type="date" required value="{{ request.form.get('transaction_date', current_date) }}">
+        <button class="button button-primary full-button" type="submit">Save transaction</button>
+      </form>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="section-heading"><div><p class="eyebrow">YOUR LEDGER</p><h2>All transactions</h2></div><span class="count-badge">{{ transactions|length }}</span></div>
+      {% if transactions %}
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Description</th><th>Category</th><th>Date</th><th class="amount-cell">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              {% for transaction in transactions %}
+                <tr>
+                  <td><span class="transaction-mark {% if transaction.kind == 'income' %}mark-income{% else %}mark-expense{% endif %}">{% if transaction.kind == 'income' %}↗{% else %}↘{% endif %}</span>{{ transaction.description }}<span class="mobile-kind">{{ transaction.kind|title }}</span></td>
+                  <td><span class="category-pill">{{ transaction.category }}</span></td>
+                  <td>{{ transaction.transaction_date }}</td>
+                  <td class="amount-cell {% if transaction.kind == 'income' %}amount-positive{% endif %}">{% if transaction.kind == 'income' %}+{% else %}−{% endif %}{{ transaction.amount_cents|inr }}</td>
+                  <td class="action-cell">
+                    <form method="post" action="{{ url_for('delete_transaction', transaction_id=transaction.id) }}" data-confirm="Delete this transaction?">
+                      <button class="icon-button danger-text" type="submit" aria-label="Delete {{ transaction.description }}">×</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state"><p>No transactions recorded yet.</p></div>
+      {% endif %}
+    </section>
+  </section>
+{% endblock %}

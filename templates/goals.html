@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Savings goals · FinPlan AI{% endblock %}
+{% block eyebrow %}SAVE TOWARD SOMETHING GOOD{% endblock %}
+{% block page_title %}Savings goals{% endblock %}
+
+{% block content %}
+  <section class="content-grid">
+    <section class="panel form-panel">
+      <div class="section-heading"><div><p class="eyebrow">DREAM IT, PLAN IT</p><h2>Create a savings goal</h2></div></div>
+      <form method="post" class="stacked-form">
+        <label for="name">Goal name</label>
+        <input id="name" name="name" maxlength="80" required value="{{ request.form.get('name', '') }}" placeholder="e.g. Emergency fund">
+        <label for="target">Target amount (INR)</label>
+        <div class="input-with-prefix"><span>₹</span><input id="target" name="target" type="number" min="0.01" step="0.01" required value="{{ request.form.get('target', '') }}" placeholder="0.00"></div>
+        <label for="saved">Already saved (INR)</label>
+        <div class="input-with-prefix"><span>₹</span><input id="saved" name="saved" type="number" min="0" step="0.01" value="{{ request.form.get('saved', '0') }}" placeholder="0.00"></div>
+        <button class="button button-primary full-button" type="submit">Create goal</button>
+      </form>
+    </section>
+
+    <section class="panel list-panel">
+      <div class="section-heading"><div><p class="eyebrow">YOUR MILESTONES</p><h2>Progress so far</h2></div><span class="count-badge">{{ goals|length }}</span></div>
+      {% if goals %}
+        <div class="goal-list roomy-list">
+          {% for goal in goals %}
+            {% set progress = (goal.saved_cents / goal.target_cents * 100)|round|int %}
+            <article class="goal-card">
+              <div class="item-line"><div><h3>{{ goal.name }}</h3><p class="goal-amount">{{ goal.saved_cents|inr }} <span>of {{ goal.target_cents|inr }}</span></p></div><span class="goal-percent">{{ [progress, 100]|min }}%</span></div>
+              <div class="progress-track"><span class="progress-fill goal-fill" style="width: {{ [progress, 100]|min }}%"></span></div>
+              {% if goal.saved_cents < goal.target_cents %}
+                <form class="contribution-form" method="post" action="{{ url_for('contribute_to_goal', goal_id=goal.id) }}">
+                  <label class="sr-only" for="contribution-{{ goal.id }}">Add savings to {{ goal.name }}</label>
+                  <div class="input-with-prefix compact-input"><span>₹</span><input id="contribution-{{ goal.id }}" name="amount" type="number" min="0.01" max="{{ '%.2f'|format((goal.target_cents - goal.saved_cents) / 100) }}" step="0.01" required placeholder="Add amount"></div>
+                  <button class="button button-secondary" type="submit">Add savings</button>
+                </form>
+              {% else %}
+                <p class="goal-complete">Goal reached — nicely done!</p>
+              {% endif %}
+              <form class="goal-delete" method="post" action="{{ url_for('delete_goal', goal_id=goal.id) }}" data-confirm="Delete the {{ goal.name }} goal?">
+                <button class="text-button danger-text" type="submit">Remove goal</button>
+              </form>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state"><p>Your savings goals will show here.</p></div>
+      {% endif %}
+    </section>
+  </section>
+{% endblock %}

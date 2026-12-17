@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found · FinPlan AI{% endblock %}
+{% block eyebrow %}THAT PAGE ISN’T HERE{% endblock %}
+{% block page_title %}Page not found{% endblock %}
+{% block content %}
+  <section class="panel error-panel">
+    <p>The page may have moved, or the link may be incorrect.</p>
+    <a class="button button-primary" href="{{ url_for('dashboard') }}">Back to overview</a>
+  </section>
+{% endblock %}
