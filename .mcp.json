@@ -1,0 +1,19 @@
+
+{
+  "mcpServers": {
+    "finplanLocal": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "C:\\Users\\shivensingh\\FinPlan-AI\\mcp_server.py"
+      ],
+      "tools": [
+        "get_financial_summary",
+        "list_transactions",
+        "analyze_budgets",
+        "analyze_savings_goals",
+        "run_multi_agent_review"
+      ]
+    }
+  }
+}

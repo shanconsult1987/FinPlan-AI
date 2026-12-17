@@ -171,6 +171,26 @@ def calculate_summary(transactions, goals=(), on_date=None):
     }
 
 
+def analyze_budget(budget):
+    """Return budget utilization: spending divided by limit, as a percentage."""
+    result = dict(budget)
+    result["remaining_cents"] = budget["limit_cents"] - budget["spent_cents"]
+    result["utilization_percent"] = round(
+        budget["spent_cents"] * 100 / budget["limit_cents"], 2
+    )
+    return result
+
+
+def analyze_goal(goal):
+    """Return goal progress: saved amount divided by target, as a percentage."""
+    result = dict(goal)
+    result["remaining_cents"] = goal["target_cents"] - goal["saved_cents"]
+    result["progress_percent"] = round(
+        goal["saved_cents"] * 100 / goal["target_cents"], 2
+    )
+    return result
+
+
 def format_inr(amount_cents):
     amount = int(amount_cents)
     rupees, paise = divmod(abs(amount), 100)

@@ -96,6 +96,18 @@ class FinanceValidationTests(unittest.TestCase):
 
 
 class FinanceCalculationTests(unittest.TestCase):
+    def test_budget_and_goal_analysis(self):
+        budget = finance.analyze_budget(
+            {"limit_cents": 10000, "spent_cents": 12500}
+        )
+        self.assertEqual(budget["remaining_cents"], -2500)
+        self.assertEqual(budget["utilization_percent"], 125.0)
+        goal = finance.analyze_goal(
+            {"target_cents": 30000, "saved_cents": 10000}
+        )
+        self.assertEqual(goal["remaining_cents"], 20000)
+        self.assertEqual(goal["progress_percent"], 33.33)
+
     def test_expense_comparison_ranges_handle_year_rollover_and_short_months(self):
         self.assertEqual(
             finance.expense_comparison_ranges(date(2026, 1, 15)),

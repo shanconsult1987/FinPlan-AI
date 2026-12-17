@@ -20,7 +20,7 @@ FinApp is a local personal-finance planner built with Flask, SQLite, HTML, CSS, 
 - pip
 - Flask (installed from `requirements.txt`)
 
-No AI model or external service is required at runtime. GitHub Copilot guidance for contributors is in `.github/copilot-instructions.md`.
+No AI model or external service is required at runtime. The MCP Python SDK is required for the local MCP server. GitHub Copilot guidance for contributors is in `.github/copilot-instructions.md`.
 
 ## Setup and run
 
@@ -35,6 +35,12 @@ python app.py
 ```
 
 Open <http://127.0.0.1:5000>. On first run, FinApp creates `instance/finplan.sqlite3` and inserts fictional transactions, budgets, and goals. The `instance/` database is local runtime data and is excluded from Git.
+
+## Local MCP server
+
+The `.mcp.json` configuration starts `mcp_server.py` over standard input/output. Start the Flask app once to create the database before calling MCP tools. The server opens the database read-only and never initializes or seeds it. It uses `instance/finplan.sqlite3` by default; set `FINPLAN_DATABASE` to an absolute SQLite path to use a different local fictional database. Restart the MCP server after installing dependencies or changing its configuration.
+
+Use only local fictional financial data. The server exposes read-only financial summary, transaction, current-month budget utilization, and savings-goal progress tools. Their monetary fields ending in `_cents` are integer paise. The multi-agent review tool reports an error until the agent team is implemented.
 
 For a shared or deployed environment:
 
@@ -61,7 +67,7 @@ python -m coverage run -m unittest discover -s tests
 python -m coverage report -m app.py database.py finance.py
 ```
 
-Coverage snapshot from the current 22-test suite:
+Coverage snapshot from the earlier 22-test suite, before the MCP server tests:
 
 | File | Statements | Covered | Missed | Line coverage | Lines not exercised |
 |---|---:|---:|---:|---:|---|
@@ -130,7 +136,7 @@ FinPlan-AI/
 └── instance/                    # Created at runtime; local SQLite database
 ```
 
-`agents.py`, `mcp_server.py`, and `.mcp.json` are placeholders for a later MCP and multi-agent stage; those features are not implemented in the current application.
+`agents.py` is a placeholder for a later multi-agent stage.
 
 ## License
 
